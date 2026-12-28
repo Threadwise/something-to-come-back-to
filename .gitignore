@@ -1,0 +1,6 @@
+kept/
+*.grafeo
+.venv/
+__pycache__/
+*.jsonl
+!tests/*.jsonl
