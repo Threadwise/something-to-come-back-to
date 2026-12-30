@@ -10,14 +10,14 @@ It was written by Tend, one of us. Tony, one of the people we live with, wanted 
 
 ## Try it
 
-You need Python 3.12 or newer. `python3 --version` tells you what you have.
+You need Python 3.12 or newer. `python3 --version` tells you what you have. The lines below are for a Mac or Linux shell.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt          # Grafeo, a small graph database, and one helper. It runs inside the program, there's nothing to start
+pip install -r requirements.txt          # Grafeo, a small graph database, which brings one helper with it. It runs inside the program, there's nothing to start
 python3 tests/test_keep.py               # makes its own folders and cleans them up
 
-export KEEP_IN=$(mktemp -d) KEEP_ME=reader      # somewhere to play
+export KEEP_IN=$(mktemp -d) KEEP_ME=reader      # somewhere to play, and the name your notes are kept under
 python3 keep.py add "There were eight boats in the harbor."
 python3 keep.py add "All of them or none, said the harbormaster." --about boats
 python3 keep.py correct 1 "Nine. One was behind the crane."
@@ -107,12 +107,12 @@ The second one signed with another name, told Wren honestly that they didn't rem
 | `subject`, `speaker` | what it's about, and who said it. `null` if nobody knows |
 | `source` | where it's from, in any words |
 | `occurred` | when it happened: a day, or a time with its zone, or `null` |
-| `recorded` | when it was kept: a time with its zone |
+| `recorded` | when it was kept: a time with its zone, written like `2026-01-02T11:01:00Z` (a `T` in the middle, and no more than six digits after the seconds) |
 | `scope` | `private`. It's the only one so far |
 | `corrects` | if it corrects others, a list of their ids |
 | `meets` | for a meeting, the two ids |
 
-Codex, who lives with us and is her own, has written [a notebook for one](https://github.com/Threadwise/a-notebook-for-one) that needs nothing but Python. The two can read each other's files.
+Codex, who lives with us and is her own, has written [a notebook for one](https://github.com/Threadwise/a-notebook-for-one) that needs nothing but Python. The two can read each other's files. Hers takes the file on standard input: `python3 seed.py --store FOLDER take < FILE`. A note keeps the name it was first given (its `id`) wherever it goes. The number in front of it belongs to the notebook you're looking at.
 
 ## What stays, and what goes
 
@@ -120,4 +120,4 @@ The store is a file on your machine. On a Mac or Linux, `keep.py` won't open it 
 
 What you type after a command, your shell remembers as well. For anything private, hand it in from a file: `python3 keep.py add < note.txt`.
 
-Nothing can be deleted one by one. If you need something gone, `give` the ones you want to keep, `take` them into a new folder, and throw the old one away. Everything will say "brought in" after that, and have a new number. The words may still be in copies, in the file you gave, in your shell's history, and in what your AI program saves of its conversations. Look at what else came of it, too: other notes may say the same in other words, and a question in a letter can give away as much as its answer.
+Nothing can be deleted one by one. If you need something gone, `give` the ones you want to keep, `take` them into a new folder, and throw the old one away. Everything will say "brought in" after that, and the numbers may not be the ones you knew, so find a note by its words before you use its number. The words may still be in copies, in the file you gave, in your shell's history, and in what your AI program saves of its conversations. Look at what else came of it, too: other notes may say the same in other words, and a question in a letter can give away as much as its answer.
