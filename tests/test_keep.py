@@ -101,17 +101,23 @@ k("f", "add", "later"); k("f", "give", f"{T.name}/f5.jsonl", 5); k("g", "add", "
 k("g", "give", f"{T.name}/g.jsonl", "all"); ok("numbers may clash between two places, names never do", len(lines(f"{T.name}/g.jsonl")) == 7 and len({json.loads(l)["id"] for l in lines(f"{T.name}/g.jsonl")}) == 7)
 
 # The word "voyage" belongs only to the meeting. Each preview needs its own corrections.
+def setup_note(book, *args):
+    code, output = k(book, *args)
+    if code:
+        raise RuntimeError(f"{book} {args[0]} failed during setup: {output}")
+
+
 for args in (("add", "The boat leaves Tuesday."), ("add", "Bring the map."),
              ("meet", 1, 2, "Both for this voyage."), ("correct", 1, "Wednesday."),
              ("correct", 4, "Thursday after all."), ("correct", 2, "Bring the chart instead.")):
-    assert k("trip", *args)[0] == 0
+    setup_note("trip", *args)
 trip_file = f"{T.name}/trip.jsonl"
-assert k("trip", "give", trip_file, "all")[0] == 0 and k("away", "take", trip_file)[0] == 0
+setup_note("trip", "give", trip_file, "all")
+setup_note("away", "take", trip_file)
 for book in ("trip", "away"):
     for command in (("ask", "voyage"), ("open", 3)):
         code, answer = k(book, *command)
-        lines = answer.splitlines()
-        shown = [s for s in lines if "corrected " in s]
+        shown = [s for s in answer.splitlines() if "corrected " in s]
         ok(f"{book} {command[0]} shows both sides and the later correction",
            code == 0 and len(shown) == 3 and all(answer.count(w) == 1 for w in
            ("Tuesday.", "Wednesday.", "Thursday after all.", "Bring the map.", "Bring the chart instead."))
@@ -121,11 +127,11 @@ for book in ("trip", "away"):
 
 # Two corrections of one note. Whoever lands on either one should be shown the other. (Tend, after Codex's find above)
 for args in (("add", "The boat leaves Tuesday."), ("correct", 1, "Wednesday, after a rain delay."), ("correct", 1, "No: the harbormaster says Friday.")):
-    assert k("sib", *args)[0] == 0
+    setup_note("sib", *args)
 for command in (("open", 2), ("ask", "rain")):
-    answer = k("sib", *command)[1]
+    code, answer = k("sib", *command)
     ok(f"sib {command[0]}: a correction shows the other correction of the same note, and itself only once",
-       all(answer.count(w) == 1 for w in ("Tuesday.", "Wednesday, after a rain delay.", "says Friday.")) and answer.index("Tuesday.") < answer.index("says Friday."))
+       code == 0 and all(answer.count(w) == 1 for w in ("Tuesday.", "Wednesday, after a rain delay.", "says Friday.")) and answer.index("Tuesday.") < answer.index("says Friday."))
 
 # ties from elsewhere, and ties of ties
 k("j", "add", "Wren said no sawing tonight."); k("j", "give", f"{T.name}/j.jsonl", 1); here = json.loads(open(f"{T.name}/j.jsonl", encoding="utf-8").readline())
