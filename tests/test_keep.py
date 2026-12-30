@@ -100,6 +100,25 @@ ok("all four go, and arrive", k("f", "give", f"{T.name}/f.jsonl", 1, 2, 3, 4)[0]
 k("f", "add", "later"); k("f", "give", f"{T.name}/f5.jsonl", 5); k("g", "add", "something of its own"); k("g", "take", f"{T.name}/f5.jsonl"); k("g", "add", "and more")
 k("g", "give", f"{T.name}/g.jsonl", "all"); ok("numbers may clash between two places, names never do", len(lines(f"{T.name}/g.jsonl")) == 7 and len({json.loads(l)["id"] for l in lines(f"{T.name}/g.jsonl")}) == 7)
 
+# The word "voyage" belongs only to the meeting. Each preview needs its own corrections.
+for args in (("add", "The boat leaves Tuesday."), ("add", "Bring the map."),
+             ("meet", 1, 2, "Both for this voyage."), ("correct", 1, "Wednesday."),
+             ("correct", 4, "Thursday after all."), ("correct", 2, "Bring the chart instead.")):
+    assert k("trip", *args)[0] == 0
+trip_file = f"{T.name}/trip.jsonl"
+assert k("trip", "give", trip_file, "all")[0] == 0 and k("away", "take", trip_file)[0] == 0
+for book in ("trip", "away"):
+    for command in (("ask", "voyage"), ("open", 3)):
+        code, answer = k(book, *command)
+        lines = answer.splitlines()
+        shown = [s for s in lines if "corrected " in s]
+        ok(f"{book} {command[0]} shows both sides and the later correction",
+           code == 0 and len(shown) == 3 and all(answer.count(w) == 1 for w in
+           ("Tuesday.", "Wednesday.", "Thursday after all.", "Bring the map.", "Bring the chart instead."))
+           and answer.index("Tuesday.") < answer.index("Wednesday.") < answer.index("Thursday after all.")
+           and answer.index("Bring the map.") < answer.index("Bring the chart instead.")
+           and all(("brought in" in s) == (book == "away") for s in shown))
+
 # ties from elsewhere, and ties of ties
 k("j", "add", "Wren said no sawing tonight."); k("j", "give", f"{T.name}/j.jsonl", 1); here = json.loads(open(f"{T.name}/j.jsonl", encoding="utf-8").readline())
 Path(f"{T.name}/j2.jsonl").write_text(json.dumps({**here, "id": "far/x", "text": "Saw whenever you like.", "corrects": [here["id"]]}) + "\n", encoding="utf-8"); k("j", "take", f"{T.name}/j2.jsonl")

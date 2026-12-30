@@ -227,7 +227,9 @@ def show(db, found, whole=False, none="nothing"):
                 if o != k["id"]:
                     print(f'        meets {by_id[o]["n"]}, and {named(by_id[i])} says where ({by_id[i]["n"]}): {cut(by_id[i]["text"], MOST, by_id[i])}'); corrected(i, 12)
                     print(f'            {by_id[o]["n"]} is by {named(by_id[o])}: {cut(by_id[o]["text"], MOST, by_id[o])}'); corrected(o, 16)
-        for i in t.get(k["id"], {}).get("meets", []): print(f'        that\'s where {by_id[i]["n"]} comes in, by {named(by_id[i])}: {cut(by_id[i]["text"], MOST, by_id[i])}')
+        for i in t.get(k["id"], {}).get("meets", []):
+            print(f'        that\'s where {by_id[i]["n"]} comes in, by {named(by_id[i])}: {cut(by_id[i]["text"], MOST, by_id[i])}')
+            corrected(i, 12)
         for i in t.get(k["id"], {}).get("corrects", []): print(f'        it corrects {by_id[i]["n"]}, by {named(by_id[i])}: {cut(by_id[i]["text"], MOST, by_id[i])}')
     if not found: print(none)
 
