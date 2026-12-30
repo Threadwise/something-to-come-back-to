@@ -213,9 +213,9 @@ def line(k, whole=False):
 
 def show(db, found, whole=False, none="nothing"):
     t, by_id = ties(db), {k["id"]: k for k in every(db)}
-    def corrected(i, deep):
+    def corrected(i, deep, but=None):
         for j, x in t.items():
-            if i in x.get("corrects", []):
+            if j != but and i in x.get("corrects", []):
                 print(f'{" " * deep}corrected {day(by_id[j])} by {named(by_id[j])} ({by_id[j]["n"]}): {cut(by_id[j]["text"], MOST, by_id[j])}'); corrected(j, deep + 4)
     for k in found:
         print(line(k, whole))
@@ -230,7 +230,9 @@ def show(db, found, whole=False, none="nothing"):
         for i in t.get(k["id"], {}).get("meets", []):
             print(f'        that\'s where {by_id[i]["n"]} comes in, by {named(by_id[i])}: {cut(by_id[i]["text"], MOST, by_id[i])}')
             corrected(i, 12)
-        for i in t.get(k["id"], {}).get("corrects", []): print(f'        it corrects {by_id[i]["n"]}, by {named(by_id[i])}: {cut(by_id[i]["text"], MOST, by_id[i])}')
+        for i in t.get(k["id"], {}).get("corrects", []):
+            print(f'        it corrects {by_id[i]["n"]}, by {named(by_id[i])}: {cut(by_id[i]["text"], MOST, by_id[i])}')
+            corrected(i, 12, but=k["id"])       # whatever else has been said about the one it corrects, so that one correction isn't taken for the last word
     if not found: print(none)
 
 

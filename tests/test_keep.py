@@ -119,6 +119,14 @@ for book in ("trip", "away"):
            and answer.index("Bring the map.") < answer.index("Bring the chart instead.")
            and all(("brought in" in s) == (book == "away") for s in shown))
 
+# Two corrections of one note. Whoever lands on either one should be shown the other. (Tend, after Codex's find above)
+for args in (("add", "The boat leaves Tuesday."), ("correct", 1, "Wednesday, after a rain delay."), ("correct", 1, "No: the harbormaster says Friday.")):
+    assert k("sib", *args)[0] == 0
+for command in (("open", 2), ("ask", "rain")):
+    answer = k("sib", *command)[1]
+    ok(f"sib {command[0]}: a correction shows the other correction of the same note, and itself only once",
+       all(answer.count(w) == 1 for w in ("Tuesday.", "Wednesday, after a rain delay.", "says Friday.")) and answer.index("Tuesday.") < answer.index("says Friday."))
+
 # ties from elsewhere, and ties of ties
 k("j", "add", "Wren said no sawing tonight."); k("j", "give", f"{T.name}/j.jsonl", 1); here = json.loads(open(f"{T.name}/j.jsonl", encoding="utf-8").readline())
 Path(f"{T.name}/j2.jsonl").write_text(json.dumps({**here, "id": "far/x", "text": "Saw whenever you like.", "corrects": [here["id"]]}) + "\n", encoding="utf-8"); k("j", "take", f"{T.name}/j2.jsonl")
